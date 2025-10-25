@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works - RECHARGECARD.COM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    /* === VARIABLES & RESET === */
+    :root {
+        --primary: #667eea;
+        --primary-dark: #5a6fd8;
+        --secondary: #764ba2;
+        --accent: #f093fb;
+        --success: #4cd964;
+        --warning: #ff9500;
+        --error: #ff3b30;
+        --dark: #2d3748;
+        --darker: #1a202c;
+        --light: #ffffff;
+        --gray: #a0aec0;
+        --border: #e2e8f0;
+        --card-bg: rgba(255, 255, 255, 0.95);
+        --surface: rgba(247, 250, 252, 0.8);
+        --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .dark-theme {
+        --primary: #7e9af5;
+        --primary-dark: #6b8af0;
+        --secondary: #8b5cf6;
+        --accent: #f472b6;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --dark: #f7fafc;
+        --darker: #0f1419;
+        --light: #1e293b;
+        --gray: #94a3b8;
+        --border: #334155;
+        --card-bg: rgba(30, 41, 59, 0.95);
+        --surface: rgba(15, 23, 42, 0.8);
+        --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: linear-gradient(-45deg, #1a2a3a, #2d3e50, #34495e, #2c3e50);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        color: var(--dark);
+        transition: var(--transition);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Floating background elements */
+    .floating-elements {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .floating-element {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 20s infinite linear;
+    }
+
+    .floating-element:nth-child(1) {
+        width: 80px;
+        height: 80px;
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+        width: 120px;
+        height: 120px;
+        top: 60%;
+        left: 80%;
+        animation-delay: -5s;
+    }
+
+    .floating-element:nth-child(3) {
+        width: 60px;
+        height: 60px;
+        top: 80%;
+        left: 20%;
+        animation-delay: -10s;
+    }
+
+    .floating-element:nth-child(4) {
+        width: 100px;
+        height: 100px;
+        top: 30%;
+        left: 70%;
+        animation-delay: -15s;
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+            opacity: 0.7;
+        }
+        33% {
+            transform: translateY(-30px) rotate(120deg);
+            opacity: 0.4;
+        }
+        66% {
+            transform: translateY(30px) rotate(240deg);
+            opacity: 0.9;
+        }
+    }
+
+    /* === LAYOUT & CONTAINERS === */
+    .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+
+    /* === GLASS MORPHISM EFFECT === */
+    .glass {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: var(--shadow);
+    }
+
+    /* === NAVIGATION === */
+    .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 1000;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+    }
+
+    .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        position: relative;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(1.2rem, 4vw, 1.5rem);
+        font-weight: 800;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        z-index: 1001;
+        text-decoration: none;
+    }
+
+    .logo i {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .nav-link {
+        color: var(--dark);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+        padding: 8px 16px;
+        border-radius: 12px;
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+        font-size: 0.9rem;
+    }
+
+    .nav-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: var(--gradient-primary);
+        transition: var(--transition);
+        z-index: -1;
+    }
+
+    .nav-link:hover::before, .nav-link.active::before {
+        left: 0;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+        font-size: 0.9rem;
+        text-decoration: none;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: var(--transition);
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--dark);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .theme-toggle {
+        background: var(--surface);
+        border: none;
+        color: var(--dark);
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 12px;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    .theme-toggle:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        gap: 4px;
+        padding: 8px;
+        background: var(--surface);
+        border: none;
+        border-radius: 8px;
+        z-index: 1001;
+        transition: var(--transition);
+    }
+
+    .hamburger:hover {
+        background: var(--primary);
+    }
+
+    .hamburger span {
+        width: 22px;
+        height: 2px;
+        background-color: var(--dark);
+        transition: var(--transition);
+        border-radius: 2px;
+    }
+
+    .hamburger:hover span {
+        background-color: white;
+    }
+
+    /* === HOW IT WORKS STYLES === */
+    .how-it-works {
+        padding: 100px 0 40px;
+        min-height: 100vh;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 40px;
+        font-size: clamp(2rem, 5vw, 2.5rem);
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .process-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .process-step {
+        display: flex;
+        gap: 25px;
+        align-items: flex-start;
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(20px);
+        transition: var(--transition);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .process-step:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .step-number {
+        background: var(--gradient-primary);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        font-weight: 800;
+        flex-shrink: 0;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .step-content {
+        flex: 1;
+    }
+
+    .step-title {
+        font-size: 1.3rem;
+        margin-bottom: 12px;
+        color: var(--dark);
+        font-weight: 700;
+    }
+
+    .step-description {
+        color: var(--gray);
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 0.95rem;
+    }
+
+    .step-features {
+        list-style: none;
+        margin-top: 12px;
+    }
+
+    .step-features li {
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gray);
+        font-size: 0.9rem;
+    }
+
+    .step-features li i {
+        color: var(--success);
+        font-size: 0.8rem;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin: 50px 0;
+    }
+
+    .feature-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(20px);
+        transition: var(--transition);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .feature-title {
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+        color: var(--dark);
+        font-weight: 700;
+    }
+
+    .feature-description {
+        color: var(--gray);
+        line-height: 1.6;
+        font-size: 0.9rem;
+    }
+
+    .faq-section {
+        margin-top: 60px;
+    }
+
+    .faq-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .faq-item {
+        background: var(--card-bg);
+        border-radius: 15px;
+        margin-bottom: 15px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+    }
+
+    .faq-question {
+        padding: 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+        color: var(--dark);
+        transition: var(--transition);
+        font-size: 0.95rem;
+    }
+
+    .faq-question:hover {
+        background: var(--surface);
+    }
+
+    .faq-answer {
+        padding: 0 20px;
+        max-height: 0;
+        overflow: hidden;
+        transition: var(--transition);
+        color: var(--gray);
+        line-height: 1.6;
+        font-size: 0.9rem;
+    }
+
+    .faq-item.active .faq-answer {
+        padding: 0 20px 20px;
+        max-height: 500px;
+    }
+
+    .faq-toggle {
+        transition: var(--transition);
+    }
+
+    .faq-item.active .faq-toggle {
+        transform: rotate(180deg);
+    }
+
+    .cta-section {
+        text-align: center;
+        margin-top: 60px;
+        padding: 40px 30px;
+        background: var(--card-bg);
+        border-radius: 30px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cta-title {
+        font-size: clamp(1.8rem, 4vw, 2.2rem);
+        margin-bottom: 15px;
+        color: var(--dark);
+        font-weight: 800;
+    }
+
+    .cta-description {
+        font-size: 1.1rem;
+        margin-bottom: 25px;
+        color: var(--gray);
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.5;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* === RESPONSIVE DESIGN === */
+    @media (max-width: 1024px) {
+        .process-step {
+            padding: 25px;
+        }
+        
+        .features-grid {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .process-step {
+            flex-direction: column;
+            text-align: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .features-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .nav-menu {
+            position: fixed;
+            top: 70px;
+            left: -100%;
+            background: var(--card-bg);
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 20px 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            gap: 0;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-menu.active {
+            left: 0;
+        }
+
+        .hamburger {
+            display: flex;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        .nav-link {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 15px 20px;
+            border-radius: 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .how-it-works {
+            padding: 90px 0 30px;
+        }
+
+        .cta-section {
+            padding: 30px 20px;
+            margin-top: 50px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 0 10px;
+        }
+        
+        .process-step, .feature-card, .faq-item, .cta-section {
+            border-radius: 15px;
+        }
+        
+        .process-step {
+            padding: 20px;
+        }
+        
+        .step-number {
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+        }
+        
+        .step-title {
+            font-size: 1.2rem;
+        }
+        
+        .feature-card {
+            padding: 20px;
+        }
+        
+        .faq-question {
+            padding: 18px;
+        }
+        
+        .faq-answer {
+            padding: 0 18px;
+        }
+        
+        .faq-item.active .faq-answer {
+            padding: 0 18px 18px;
+        }
+        
+        .btn {
+            padding: 10px 18px;
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .logo span {
+            font-size: 1.1rem;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+        }
+        
+        .cta-title {
+            font-size: 1.6rem;
+        }
+        
+        .cta-description {
+            font-size: 1rem;
+        }
+    }
+
+    /* === FOOTER === */
+    .footer {
+        background: var(--card-bg);
+        padding: 40px 0 20px;
+        margin-top: 60px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+    }
+
+    .footer-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .footer-column h3 {
+        margin-bottom: 20px;
+        color: var(--dark);
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .footer-links {
+        list-style: none;
+    }
+
+    .footer-links li {
+        margin-bottom: 10px;
+    }
+
+    .footer-links a {
+        color: var(--gray);
+        text-decoration: none;
+        transition: var(--transition);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .footer-links a:hover {
+        color: var(--primary);
+        transform: translateX(5px);
+    }
+
+    .footer-bottom {
+        text-align: center;
+        padding-top: 25px;
+        border-top: 1px solid var(--border);
+        color: var(--gray);
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .footer-content {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: 25px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding: 30px 0 15px;
+        }
+    }
+    </style>
+</head>
+<body class="light-theme">
+    <!-- Floating Background Elements -->
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar glass">
+        <div class="container">
+            <div class="nav-container">
+                <a href="index.html" class="logo">
+                    
+                    <span>RECHARGECARD</span>
+                </a>
+                
+                <div class="nav-menu" id="navMenu">
+                    <a href="index.html" class="nav-link">Shop</a>
+                    <a href="#" class="nav-link active">How It Works</a>
+                </div>
+                
+                <div class="nav-actions">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <div class="hamburger" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- How It Works Section -->
+    <div class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It <span>Works</span></h2>
+            
+            <!-- Process Steps -->
+            <div class="process-steps">
+                <div class="process-step glass">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3 class="step-title">Browse & Select Products</h3>
+                        <p class="step-description">
+                            Explore our wide range of digital gift cards and recharge codes. Choose from popular brands like Apple, Steam, Paysafecard, and Transcash.
+                        </p>
+                        <ul class="step-features">
+                            <li><i class="fas fa-check"></i> Browse by category or brand</li>
+                            <li><i class="fas fa-check"></i> View detailed product information</li>
+                            <li><i class="fas fa-check"></i> Compare different denominations</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="process-step glass">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3 class="step-title">Add to Cart & Checkout</h3>
+                        <p class="step-description">
+                            Select your desired products and add them to your shopping cart. Proceed to checkout when you're ready to complete your purchase.
+                        </p>
+                        <ul class="step-features">
+                            <li><i class="fas fa-check"></i> Secure shopping cart</li>
+                            <li><i class="fas fa-check"></i> Real-time price calculation</li>
+                            <li><i class="fas fa-check"></i> Easy quantity adjustment</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="process-step glass">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3 class="step-title">Choose Payment Method</h3>
+                        <p class="step-description">
+                            Select your preferred payment option. We support multiple secure payment methods including credit cards, PayPal, and cryptocurrency (USDT).
+                        </p>
+                        <ul class="step-features">
+                            <li><i class="fas fa-check"></i> Credit/Debit Cards (Visa, Mastercard)</li>
+                            <li><i class="fas fa-check"></i> PayPal for fast transactions</li>
+                            <li><i class="fas fa-check"></i> USDT (TRC20) for crypto payments</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="process-step glass">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3 class="step-title">Instant Delivery</h3>
+                        <p class="step-description">
+                            After successful payment, receive your digital codes instantly via email and in your account dashboard. No waiting, no delays.
+                        </p>
+                        <ul class="step-features">
+                            <li><i class="fas fa-check"></i> Immediate code delivery</li>
+                            <li><i class="fas fa-check"></i> Email confirmation with details</li>
+                            <li><i class="fas fa-check"></i> Access to purchase history</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <div class="features-grid">
+                <div class="feature-card glass">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="feature-title">Instant Delivery</h3>
+                    <p class="feature-description">
+                        Receive your digital codes immediately after payment confirmation. No waiting periods or processing delays.
+                    </p>
+                </div>
+                
+                <div class="feature-card glass">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Secure Payments</h3>
+                    <p class="feature-description">
+                        Your transactions are protected with advanced encryption and secure payment processing.
+                    </p>
+                </div>
+                
+                <div class="feature-card glass">
+                    <div class="feature-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3 class="feature-title">Global Availability</h3>
+                    <p class="feature-description">
+                        Our services are available worldwide. Purchase from anywhere and receive your codes instantly.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="faq-section">
+                <h2 class="section-title">Frequently Asked <span>Questions</span></h2>
+                
+                <div class="faq-container">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            How quickly will I receive my digital codes?
+                            <i class="fas fa-chevron-down faq-toggle"></i>
+                        </div>
+                        <div class="faq-answer">
+                            All digital codes are delivered instantly after payment confirmation. You'll receive them via email and they'll be available in your account dashboard immediately.
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What payment methods do you accept?
+                            <i class="fas fa-chevron-down faq-toggle"></i>
+                        </div>
+                        <div class="faq-answer">
+                            We accept credit/debit cards (Visa, Mastercard), PayPal, and USDT (TRC20) cryptocurrency payments. All payment methods are secure and encrypted.
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Are the gift cards region-locked?
+                            <i class="fas fa-chevron-down faq-toggle"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Most of our gift cards are region-free and can be used globally. However, some specific products may have regional restrictions which are clearly mentioned in the product description.
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What if I have issues with my code?
+                            <i class="fas fa-chevron-down faq-toggle"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Our support team is available 24/7 to assist with any issues. Contact us at authentification.noreply.info@gmail.com and we'll resolve your problem promptly.
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Can I get a refund for my purchase?
+                            <i class="fas fa-chevron-down faq-toggle"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Due to the digital nature of our products, all sales are final once the codes have been delivered. However, if you encounter any issues, please contact our support team for assistance.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="cta-section glass">
+                <h2 class="cta-title">Ready to Get Started?</h2>
+                <p class="cta-description">
+                    Join thousands of satisfied customers who trust RECHARGE.COM for their digital gift card and recharge needs. Fast, secure, and reliable service.
+                </p>
+                <div class="cta-buttons">
+                    <a href="index.html" class="btn btn-primary">
+                        <i class="fas fa-shopping-cart"></i> Start Shopping
+                    </a>
+                    <a href="contact us.html" class="btn btn-secondary">
+                        <i class="fas fa-envelope"></i> Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer glass">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>RECHARGECARD.COM</h3>
+                    <p>Your trusted platform for gift cards and digital recharge. Fast, secure, and reliable service with instant delivery.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Shop</a></li>
+                        <li><a href="#">How It Works</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="contact us.html">Contact Us</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                        <li><a href="shipping policy.html">Shipping Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Contact Info</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-envelope"></i> rechargecardnoreply@gmail.com </li>
+                        <li><i class="fas fa-phone"></i> +447418355984</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Digital Services Worldwide</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 RECHARGECARD.COM. All rights reserved. | Premium Digital Services</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('navMenu');
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            document.body.classList.toggle('light-theme');
+            
+            const icon = themeToggle.querySelector('i');
+            if (document.body.classList.contains('dark-theme')) {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+            
+            // Save theme preference
+            localStorage.setItem('theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+
+        // Load theme preference on startup
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.body.classList.remove('light-theme');
+            themeToggle.querySelector('i').className = 'fas fa-sun';
+        }
+
+        // Mobile Menu Toggle
+        hamburger.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                hamburger.classList.remove('active');
+            });
+        });
+
+        // FAQ Accordion
+        document.querySelectorAll('.faq-item').forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                item.classList.toggle('active');
+            });
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!navMenu.contains(e.target) && !hamburger.contains(e.target) && navMenu.classList.contains('active')) {
+                navMenu.classList.remove('active');
+                hamburger.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
